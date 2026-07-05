@@ -1,0 +1,54 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:LibraryApp.ViewModels"
+        xmlns:models="clr-namespace:LibraryApp.Models"
+        mc:Ignorable="d"
+        x:Class="LibraryApp.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="My book colleciton"
+        Width="900" Height="600">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel />
+    </Design.DataContext>
+
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="10" Spacing="10">
+            <TextBlock Text=" Моя коллекция книг" FontSize="24" FontWeight="Bold"/>
+
+            <StackPanel Orientation="Horizontal" Spacing="15">
+                <TextBlock Text="Фильтр:" VerticalAlignment="Center"/>
+                <ComboBox SelectedItem="{Binding SelectedStatus}" Width="140">
+                    <ComboBoxItem>Все</ComboBoxItem>
+                    <ComboBoxItem>Не прочитана</ComboBoxItem>
+                    <ComboBoxItem>Читается</ComboBoxItem>
+                    <ComboBoxItem>Прочитана</ComboBoxItem>
+                </ComboBox>
+                <Button Content=" Обновить" Command="{Binding RefreshCommand}"/>
+                <Button Content=" Удалить" Command="{Binding DeleteBookCommand}"/>
+            </StackPanel>
+        </StackPanel>
+
+        <ListBox Items="{Binding Books}" SelectedItem="{Binding SelectedBook}" Margin="10">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="models:Book">
+                    <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Margin="5" Padding="12">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="16"/>
+                            <TextBlock Text="{Binding Author.FullName}" Foreground="Gray" FontSize="14"/>
+                            <TextBlock Text="{Binding Genre.Name}" Foreground="DarkGreen" FontSize="13"/>
+                            <StackPanel Orientation="Horizontal" Spacing="15" Margin="0,5,0,0">
+                                <TextBlock Text="{Binding Year, StringFormat='Год: {0}'}" FontSize="12"/>
+                                <TextBlock Text="{Binding Pages, StringFormat='Стр: {0}'}" FontSize="12"/>
+                                <TextBlock Text="{Binding Status}" FontSize="12"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding Notes}" FontStyle="Italic" Foreground="Gray" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</Window>
