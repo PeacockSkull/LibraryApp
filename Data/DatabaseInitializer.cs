@@ -66,10 +66,19 @@ namespace LibraryApp.Data
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
-            var checkCommand = new SqliteCommand("SELECT COUNT(*) FROM Genres", connection);
-            var count = Convert.ToInt32(checkCommand.ExecuteScalar());
-            if (count > 0) return;
+            // Очищаем ВСЕ таблицы перед вставкой
+            using var clearCommand = new SqliteCommand("DELETE FROM Books; DELETE FROM Authors; DELETE FROM Genres;", connection);
+            clearCommand.ExecuteNonQuery();
 
+            // Сбрасываем автоинкремент (чтобы ID начинались с 1)
+            using var resetAuthors = new SqliteCommand("DELETE FROM sqlite_sequence WHERE name='Authors';", connection);
+            resetAuthors.ExecuteNonQuery();
+            using var resetGenres = new SqliteCommand("DELETE FROM sqlite_sequence WHERE name='Genres';", connection);
+            resetGenres.ExecuteNonQuery();
+            using var resetBooks = new SqliteCommand("DELETE FROM sqlite_sequence WHERE name='Books';", connection);
+            resetBooks.ExecuteNonQuery();
+
+            // Вставляем жанры
             var insertGenre = new SqliteCommand("INSERT INTO Genres (Name) VALUES (@name)", connection);
             foreach (var genre in new[] { "Роман", "Детектив", "Фантастика", "Научная литература", "Поэзия" })
             {
@@ -78,6 +87,7 @@ namespace LibraryApp.Data
                 insertGenre.ExecuteNonQuery();
             }
 
+            // Вставляем авторов
             var insertAuthor = new SqliteCommand("INSERT INTO Authors (FirstName, LastName) VALUES (@firstName, @lastName)", connection);
             foreach (var (first, last) in new[] { ("Лев", "Толстой"), ("Фёдор", "Достоевский"), ("Джордж", "Оруэлл"), ("Михаил", "Булгаков") })
             {
@@ -87,13 +97,14 @@ namespace LibraryApp.Data
                 insertAuthor.ExecuteNonQuery();
             }
 
+            // Вставляем книги
             var insertBook = new SqliteCommand(@"INSERT INTO Books (Title, AuthorId, GenreId, Year, Pages, Status, Notes) VALUES (@title, @authorId, @genreId, @year, @pages, @status, @notes)", connection);
             var books = new[] {
-                ("Война и мир", 1, 1, 1869, 1225, 2, "Классика русской литературы"),
-                ("Преступление и наказание", 2, 1, 1866, 671, 1, "В процессе чтения"),
-                ("1984", 3, 3, 1949, 328, 0, "Планирую прочитать"),
-                ("Мастер и Маргарита", 4, 1, 1967, 480, 2, "Любимая книга")
-            };
+        ("Война и мир", 1, 1, 1869, 1225, 2, "Классика русской литературы"),
+        ("Преступление и наказание", 2, 1, 1866, 671, 1, "В процессе чтения"),
+        ("1984", 3, 3, 1949, 328, 0, "Планирую прочитать"),
+        ("Мастер и Маргарита", 4, 1, 1967, 480, 2, "Любимая книга")
+    };
             foreach (var (title, authorId, genreId, year, pages, status, notes) in books)
             {
                 insertBook.Parameters.Clear();

@@ -49,19 +49,28 @@ namespace LibraryApp.Repositories
 
         public int Add(Book book)
         {
-            using var connection = new SqliteConnection(_connectionString);
-            connection.Open();
-            var query = @"INSERT INTO Books (Title, AuthorId, GenreId, Year, Pages, Status, Notes) VALUES (@title, @authorId, @genreId, @year, @pages, @status, @notes); SELECT last_insert_rowid()";
-            using var command = new SqliteCommand(query, connection);
-            command.Parameters.AddWithValue("@title", book.Title);
-            command.Parameters.AddWithValue("@authorId", book.AuthorId);
-            command.Parameters.AddWithValue("@genreId", book.GenreId);
-            command.Parameters.AddWithValue("@year", book.Year);
-            command.Parameters.AddWithValue("@pages", book.Pages);
-            command.Parameters.AddWithValue("@status", (int)book.Status);
-            command.Parameters.AddWithValue("@notes", book.Notes);
-            return Convert.ToInt32(command.ExecuteScalar());
+            try
+            {
+                using var connection = new SqliteConnection(_connectionString);
+                connection.Open();
+                var query = @"INSERT INTO Books (Title, AuthorId, GenreId, Year, Pages, Status, Notes) VALUES (@title, @authorId, @genreId, @year, @pages, @status, @notes); SELECT last_insert_rowid()";
+                using var command = new SqliteCommand(query, connection);
+                command.Parameters.AddWithValue("@title", book.Title);
+                command.Parameters.AddWithValue("@authorId", book.AuthorId);
+                command.Parameters.AddWithValue("@genreId", book.GenreId);
+                command.Parameters.AddWithValue("@year", book.Year);
+                command.Parameters.AddWithValue("@pages", book.Pages);
+                command.Parameters.AddWithValue("@status", (int)book.Status);
+                command.Parameters.AddWithValue("@notes", book.Notes);
+                return Convert.ToInt32(command.ExecuteScalar());
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка: {ex.Message}");
+                throw;
+            }
         }
+
 
         public bool Update(Book book)
         {

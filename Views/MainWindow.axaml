@@ -15,40 +15,109 @@
     </Design.DataContext>
 
     <DockPanel>
-        <StackPanel DockPanel.Dock="Top" Margin="10" Spacing="10">
-            <TextBlock Text=" Моя коллекция книг" FontSize="24" FontWeight="Bold"/>
+        <TabControl Margin="10">
+               <TabItem Header=" Книги">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="15" Margin="10">
+                        <TextBlock Text="Фильтр:" VerticalAlignment="Center"/>
+                        <ComboBox SelectedItem="{Binding SelectedStatus}" Width="140">
+                            <ComboBoxItem>Все</ComboBoxItem>
+                            <ComboBoxItem>Не прочитана</ComboBoxItem>
+                            <ComboBoxItem>Читается</ComboBoxItem>
+                            <ComboBoxItem>Прочитана</ComboBoxItem>
+                        </ComboBox>
+                        <Button Content=" Обновить" Command="{Binding RefreshCommand}"/>
+                        <Button Content=" Редактировать" Command="{Binding EditBookCommand}"/>
+                        <Button Content="  Удалить" Command="{Binding DeleteBookCommand}"/>
+                    </StackPanel>
 
-            <StackPanel Orientation="Horizontal" Spacing="15">
-                <TextBlock Text="Фильтр:" VerticalAlignment="Center"/>
-                <ComboBox SelectedItem="{Binding SelectedStatus}" Width="140">
-                    <ComboBoxItem>Все</ComboBoxItem>
-                    <ComboBoxItem>Не прочитана</ComboBoxItem>
-                    <ComboBoxItem>Читается</ComboBoxItem>
-                    <ComboBoxItem>Прочитана</ComboBoxItem>
-                </ComboBox>
-                <Button Content=" Обновить" Command="{Binding RefreshCommand}"/>
-                <Button Content=" Удалить" Command="{Binding DeleteBookCommand}"/>
-            </StackPanel>
-        </StackPanel>
-
-        <ListBox Items="{Binding Books}" SelectedItem="{Binding SelectedBook}" Margin="10">
-            <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="models:Book">
-                    <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Margin="5" Padding="12">
-                        <StackPanel>
-                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="16"/>
-                            <TextBlock Text="{Binding Author.FullName}" Foreground="Gray" FontSize="14"/>
-                            <TextBlock Text="{Binding Genre.Name}" Foreground="DarkGreen" FontSize="13"/>
-                            <StackPanel Orientation="Horizontal" Spacing="15" Margin="0,5,0,0">
-                                <TextBlock Text="{Binding Year, StringFormat='Год: {0}'}" FontSize="12"/>
-                                <TextBlock Text="{Binding Pages, StringFormat='Стр: {0}'}" FontSize="12"/>
-                                <TextBlock Text="{Binding Status}" FontSize="12"/>
-                            </StackPanel>
-                            <TextBlock Text="{Binding Notes}" FontStyle="Italic" Foreground="Gray" Margin="0,5,0,0"/>
+                    <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="10" Margin="10">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="Название:" VerticalAlignment="Center"/>
+                            <TextBox Text="{Binding NewTitle}" Width="150" Watermark="Введите название..."/>
+                            <TextBlock Text="Автор:" VerticalAlignment="Center"/>
+                            <TextBox Text="{Binding NewAuthor}" Width="130" Watermark="Введите автора..."/>
+                            <TextBlock Text="Жанр:" VerticalAlignment="Center"/>
+                            <TextBox Text="{Binding NewGenre}" Width="120" Watermark="Введите жанр..."/>
+                            <TextBlock Text="Год:" VerticalAlignment="Center"/>
+                            <TextBox Text="{Binding NewYear}" Width="60"/>
+                            <TextBlock Text="Стр:" VerticalAlignment="Center"/>
+                            <TextBox Text="{Binding NewPages}" Width="60"/>
+                            <TextBlock Text="Статус:" VerticalAlignment="Center"/>
+                            <ComboBox SelectedItem="{Binding NewStatus}" Width="120">
+                                <ComboBoxItem>Не прочитана</ComboBoxItem>
+                                <ComboBoxItem>Читается</ComboBoxItem>
+                                <ComboBoxItem>Прочитана</ComboBoxItem>
+                            </ComboBox>
+                            <Button Content=" Добавить" Command="{Binding AddBookCommand}" Background="#4CAF50" Foreground="White" FontWeight="Bold"/>
                         </StackPanel>
                     </Border>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+
+                    <StackPanel Margin="10,0,10,10">
+                        <TextBlock Text="{Binding TitleError}" Foreground="Red" FontSize="12"/>
+                        <TextBlock Text="{Binding AuthorError}" Foreground="Red" FontSize="12"/>
+                        <TextBlock Text="{Binding GenreError}" Foreground="Red" FontSize="12"/>
+                        <TextBlock Text="{Binding YearError}" Foreground="Red" FontSize="12"/>
+                        <TextBlock Text="{Binding PagesError}" Foreground="Red" FontSize="12"/>
+                    </StackPanel>
+
+                    <ListBox ItemsSource="{Binding Books}" SelectedItem="{Binding SelectedBook}" Margin="10">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:Book">
+                                <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Margin="5" Padding="12">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="16"/>
+                                        <TextBlock Text="{Binding Author.FullName}" Foreground="Gray" FontSize="14"/>
+                                        <TextBlock Text="{Binding Genre.Name}" Foreground="DarkGreen" FontSize="13"/>
+                                        <StackPanel Orientation="Horizontal" Spacing="15" Margin="0,5,0,0">
+                                            <TextBlock Text="{Binding Year, StringFormat='Год: {0}'}" FontSize="12"/>
+                                            <TextBlock Text="{Binding Pages, StringFormat='Стр: {0}'}" FontSize="12"/>
+                                            <TextBlock Text="{Binding Status}" FontSize="12"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Notes}" FontStyle="Italic" Foreground="Gray" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </TabItem>
+
+            <TabItem Header=" Авторы">
+                <StackPanel Margin="10" Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBox Text="{Binding AuthorsVM.NewAuthorName}" Width="200" Watermark="Имя автора..."/>
+                        <Button Content=" Добавить" Command="{Binding AuthorsVM.AddAuthorCommand}" Background="#4CAF50" Foreground="White"/>
+                        <Button Content=" Удалить" Command="{Binding AuthorsVM.DeleteAuthorCommand}" Background="#F44336" Foreground="White"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding AuthorsVM.ErrorMessage}" Foreground="Red" FontSize="12"/>
+                    <DataGrid ItemsSource="{Binding AuthorsVM.Authors}" SelectedItem="{Binding AuthorsVM.SelectedAuthor}" AutoGenerateColumns="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                            <DataGridTextColumn Header="Имя" Binding="{Binding FirstName}" Width="*"/>
+                            <DataGridTextColumn Header="Фамилия" Binding="{Binding LastName}" Width="*"/>
+                            <DataGridTextColumn Header="Полное имя" Binding="{Binding FullName}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </TabItem>
+
+            <TabItem Header=" Жанры">
+                <StackPanel Margin="10" Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBox Text="{Binding GenresVM.NewGenreName}" Width="200" Watermark="Название жанра..."/>
+                        <Button Content=" Добавить" Command="{Binding GenresVM.AddGenreCommand}" Background="#4CAF50" Foreground="White"/>
+                        <Button Content=" Удалить" Command="{Binding GenresVM.DeleteGenreCommand}" Background="#F44336" Foreground="White"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding GenresVM.ErrorMessage}" Foreground="Red" FontSize="12"/>
+                    <DataGrid ItemsSource="{Binding GenresVM.Genres}" SelectedItem="{Binding GenresVM.SelectedGenre}" AutoGenerateColumns="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
     </DockPanel>
 </Window>

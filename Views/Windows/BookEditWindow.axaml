@@ -1,0 +1,65 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:LibraryApp.ViewModels"
+        mc:Ignorable="d"
+        x:Class="LibraryApp.Views.Windows.BookEditWindow"
+        x:DataType="vm:BookEditViewModel"
+        Title="Edit book"
+        Width="450" Height="550">
+
+      <Design.DataContext>
+        <vm:BookEditViewModel />
+    </Design.DataContext>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="100"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="Название:" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Title}" Margin="5"/>
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding TitleError}" Foreground="Red" FontSize="12" Margin="5,0"/>
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="Автор:" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Author}" Margin="5"/>
+
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="Жанр:" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Genre}" Margin="5"/>
+
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="Год:" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Year}" Margin="5"/>
+        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding YearError}" Foreground="Red" FontSize="12" Margin="5,0"/>
+
+        <TextBlock Grid.Row="6" Grid.Column="0" Text="Страницы:" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding Pages}" Margin="5"/>
+        <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding PagesError}" Foreground="Red" FontSize="12" Margin="5,0"/>
+
+        <TextBlock Grid.Row="8" Grid.Column="0" Text="Статус:" VerticalAlignment="Top" Margin="0,5"/>
+        <ComboBox Grid.Row="8" Grid.Column="1" SelectedItem="{Binding Status}" Margin="5">
+            <ComboBoxItem>Не прочитана</ComboBoxItem>
+            <ComboBoxItem>Читается</ComboBoxItem>
+            <ComboBoxItem>Прочитана</ComboBoxItem>
+        </ComboBox>
+
+        <StackPanel Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20">
+            <Button Content="Сохранить" Command="{Binding SaveCommand}" Width="100" Margin="5" Background="#4CAF50" Foreground="White"/>
+            <Button Content="Отмена" Command="{Binding CancelCommand}" Width="100" Margin="5"/>
+        </StackPanel>
+    </Grid>
+</Window>

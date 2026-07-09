@@ -14,6 +14,6 @@ public partial class MainWindow : Window
         var dbPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LibraryApp.db");
         var initializer = new DatabaseInitializer(dbPath);
         initializer.Initialize();
-        DataContext = new MainWindowViewModel(initializer.GetConnectionString());
+        DataContext = new MainWindowViewModel(initializer.GetConnectionString(), this);
     }
 }
