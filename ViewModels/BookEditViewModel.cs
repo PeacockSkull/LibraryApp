@@ -2,6 +2,7 @@
 using LibraryApp.Repositories;
 using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 namespace LibraryApp.ViewModels
@@ -9,6 +10,8 @@ namespace LibraryApp.ViewModels
     public class BookEditViewModel : INotifyPropertyChanged
     {
         private readonly BookRepository _bookRepo;
+        private readonly AuthorRepository _authorRepo;
+        private readonly GenreRepository _genreRepo;
         private readonly Book _book;
 
         private string _title = string.Empty;
@@ -21,6 +24,7 @@ namespace LibraryApp.ViewModels
         private string _titleError = string.Empty;
         private string _yearError = string.Empty;
         private string _pagesError = string.Empty;
+        private string _generalError = string.Empty;
 
         public string Title { get => _title; set { _title = value; OnPropertyChanged(); Validate(); } }
         public string Author { get => _author; set { _author = value; OnPropertyChanged(); } }
@@ -32,6 +36,7 @@ namespace LibraryApp.ViewModels
         public string TitleError { get => _titleError; set { _titleError = value; OnPropertyChanged(); } }
         public string YearError { get => _yearError; set { _yearError = value; OnPropertyChanged(); } }
         public string PagesError { get => _pagesError; set { _pagesError = value; OnPropertyChanged(); } }
+        public string GeneralError { get => _generalError; set { _generalError = value; OnPropertyChanged(); } }
 
         public RelayCommand SaveCommand { get; }
         public RelayCommand CancelCommand { get; }
@@ -43,6 +48,8 @@ namespace LibraryApp.ViewModels
         {
             _book = book;
             _bookRepo = new BookRepository(connectionString);
+            _authorRepo = new AuthorRepository(connectionString);
+            _genreRepo = new GenreRepository(connectionString);
 
             Title = book.Title;
             Author = book.Author?.FullName ?? "";
@@ -58,7 +65,7 @@ namespace LibraryApp.ViewModels
         private bool IsValid()
         {
             TitleError = string.IsNullOrWhiteSpace(Title) ? "Введите название" : "";
-            YearError = (!int.TryParse(Year, out int y) || y < 1450 || y > DateTime.Now.Year) ? "Год от 1450 до " + DateTime.Now.Year : "";
+            YearError = (!int.TryParse(Year, out int y) || y < 1450 || y > DateTime.Now.Year) ? $"Год от 1450 до {DateTime.Now.Year}" : "";
             PagesError = (!int.TryParse(Pages, out int p) || p < 1 || p > 10000) ? "Страниц от 1 до 10000" : "";
 
             return string.IsNullOrEmpty(TitleError) &&
@@ -66,29 +73,55 @@ namespace LibraryApp.ViewModels
                    string.IsNullOrEmpty(PagesError);
         }
 
+        private void Validate() => SaveCommand?.RaiseCanExecuteChanged();
+
         private void Save()
         {
-            _book.Title = Title;
-            _book.AuthorId = 1;
-            _book.GenreId = 1;
-            _book.Year = int.Parse(Year);
-            _book.Pages = int.Parse(Pages);
-            _book.Status = Status switch
+            try
             {
-                "Не прочитана" => BookStatus.NotRead,
-                "Читается" => BookStatus.Reading,
-                "Прочитана" => BookStatus.Read,
-                _ => BookStatus.NotRead
-            };
+                _book.Title = Title;
 
-            _bookRepo.Update(_book);
-            CloseRequested?.Invoke(this, EventArgs.Empty);
+                var author = _authorRepo.GetAll().FirstOrDefault(a => a.FullName == Author);
+                if (author == null)
+                {
+                    var parts = Author.Split(' ');
+                    author = new Author
+                    {
+                        FirstName = parts.Length > 1 ? parts[0] : Author,
+                        LastName = parts.Length > 1 ? parts[^1] : string.Empty
+                    };
+                    _authorRepo.Add(author);
+                }
+                _book.AuthorId = author.Id;
+
+                var genre = _genreRepo.GetAll().FirstOrDefault(g => g.Name == Genre);
+                if (genre == null)
+                {
+                    genre = new Genre { Name = Genre };
+                    _genreRepo.Add(genre);
+                }
+                _book.GenreId = genre.Id;
+
+                _book.Year = int.Parse(Year);
+                _book.Pages = int.Parse(Pages);
+                _book.Status = Status switch
+                {
+                    "Не прочитана" => BookStatus.NotRead,
+                    "Читается" => BookStatus.Reading,
+                    "Прочитана" => BookStatus.Read,
+                    _ => BookStatus.NotRead
+                };
+
+                _bookRepo.Update(_book);
+                CloseRequested?.Invoke(this, EventArgs.Empty);
+            }
+            catch (Exception ex)
+            {
+                GeneralError = $" Ошибка сохранения: {ex.Message}";
+            }
         }
 
         protected void OnPropertyChanged([CallerMemberName] string name = "") =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-
-        private void Validate() => SaveCommand?.RaiseCanExecuteChanged();
     }
 }
-

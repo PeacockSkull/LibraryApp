@@ -1,34 +1,16 @@
-using Avalonia.Controls;
 using LibraryApp.Models;
 using LibraryApp.Repositories;
+using LibraryApp.Views.Reports;
 using LibraryApp.Views.Windows;
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using Avalonia.Controls;
 
 namespace LibraryApp.ViewModels
 {
-    public class RelayCommand : System.Windows.Input.ICommand
-    {
-        private readonly Action<object?> _execute;
-        private readonly Predicate<object?>? _canExecute;
-
-        public RelayCommand(Action<object?> execute, Predicate<object?>? canExecute = null)
-        {
-            _execute = execute ?? throw new ArgumentNullException(nameof(execute));
-            _canExecute = canExecute;
-        }
-
-        public event EventHandler? CanExecuteChanged;
-
-        public bool CanExecute(object? parameter) => _canExecute?.Invoke(parameter) ?? true;
-
-        public void Execute(object? parameter) => _execute(parameter);
-
-        public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
-    }
     public class MainWindowViewModel : INotifyPropertyChanged
     {
         private readonly BookRepository _bookRepo;
@@ -53,6 +35,7 @@ namespace LibraryApp.ViewModels
         private string _genreError = string.Empty;
         private string _yearError = string.Empty;
         private string _pagesError = string.Empty;
+        private string _generalError = string.Empty;
 
         public AuthorsViewModel AuthorsVM { get; }
         public GenresViewModel GenresVM { get; }
@@ -90,11 +73,13 @@ namespace LibraryApp.ViewModels
         public string GenreError { get => _genreError; set { _genreError = value; OnPropertyChanged(); } }
         public string YearError { get => _yearError; set { _yearError = value; OnPropertyChanged(); } }
         public string PagesError { get => _pagesError; set { _pagesError = value; OnPropertyChanged(); } }
+        public string GeneralError { get => _generalError; set { _generalError = value; OnPropertyChanged(); } }
 
         public RelayCommand RefreshCommand { get; private set; }
         public RelayCommand DeleteBookCommand { get; private set; }
         public RelayCommand AddBookCommand { get; private set; }
         public RelayCommand EditBookCommand { get; private set; }
+        public RelayCommand ShowReportCommand { get; private set; }
 
         public MainWindowViewModel(string connectionString, Window ownerWindow)
         {
@@ -111,6 +96,7 @@ namespace LibraryApp.ViewModels
             DeleteBookCommand = new RelayCommand(_ => DeleteBook(), _ => SelectedBook != null);
             EditBookCommand = new RelayCommand(_ => EditBook(), _ => SelectedBook != null);
             AddBookCommand = new RelayCommand(_ => AddBook(), _ => IsValid());
+            ShowReportCommand = new RelayCommand(_ => ShowReport());
 
             LoadBooks();
         }
@@ -155,7 +141,7 @@ namespace LibraryApp.ViewModels
             }
             catch (Exception ex)
             {
-                Console.WriteLine($" Ошибка загрузки книг: {ex.Message}");
+                GeneralError = $" Ошибка загрузки книг: {ex.Message}";
             }
         }
 
@@ -212,12 +198,10 @@ namespace LibraryApp.ViewModels
                 NewYear = DateTime.Now.Year;
                 NewPages = 100;
                 NewStatus = "Не прочитана";
-
-                Console.WriteLine($"Книга \"{book.Title}\"добавлена!");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($" Ошибка при добавлении книги: {ex.Message}");
+                GeneralError = $" Ошибка при добавлении книги: {ex.Message}";
             }
         }
 
@@ -230,24 +214,64 @@ namespace LibraryApp.ViewModels
                 _bookRepo.Delete(SelectedBook.Id);
                 LoadBooks();
                 SelectedBook = null;
-                Console.WriteLine($" Книга удалена");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($" Ошибка при удалении: {ex.Message}");
+                GeneralError = $" Ошибка при удалении книги: {ex.Message}";
             }
         }
 
         private void EditBook()
         {
             if (SelectedBook == null) return;
-            var window = new BookEditWindow(SelectedBook, _connectionString);
-            window.ShowDialog(_ownerWindow);
-            LoadBooks();
+
+            try
+            {
+                var window = new BookEditWindow(SelectedBook, _connectionString);
+                window.ShowDialog(_ownerWindow);
+                LoadBooks();
+            }
+            catch (Exception ex)
+            {
+                GeneralError = $" Ошибка при редактировании: {ex.Message}";
+            }
+        }
+
+        private void ShowReport()
+        {
+            try
+            {
+                var window = new ReportWindow(_connectionString);
+                window.ShowDialog(_ownerWindow);
+            }
+            catch (Exception ex)
+            {
+                GeneralError = $" Ошибка при открытии отчёта: {ex.Message}";
+            }
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged([CallerMemberName] string name = "") =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+
+    public class RelayCommand : System.Windows.Input.ICommand
+    {
+        private readonly Action<object?> _execute;
+        private readonly Predicate<object?>? _canExecute;
+
+        public RelayCommand(Action<object?> execute, Predicate<object?>? canExecute = null)
+        {
+            _execute = execute ?? throw new ArgumentNullException(nameof(execute));
+            _canExecute = canExecute;
+        }
+
+        public event EventHandler? CanExecuteChanged;
+
+        public bool CanExecute(object? parameter) => _canExecute?.Invoke(parameter) ?? true;
+
+        public void Execute(object? parameter) => _execute(parameter);
+
+        public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     }
 }

@@ -28,8 +28,11 @@
                         </ComboBox>
                         <Button Content=" Обновить" Command="{Binding RefreshCommand}"/>
                         <Button Content=" Редактировать" Command="{Binding EditBookCommand}"/>
-                        <Button Content="  Удалить" Command="{Binding DeleteBookCommand}"/>
+                        <Button Content=" Удалить" Command="{Binding DeleteBookCommand}"/>
+                        <Button Content=" Отчет" Command="{Binding ShowReportCommand}"/>
                     </StackPanel>
+
+                    <TextBlock Text="{Binding GeneralError}" Foreground="Red" FontSize="14" Margin="10,0,0,0"/>
 
                     <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="10" Margin="10">
                         <StackPanel Orientation="Horizontal" Spacing="10">

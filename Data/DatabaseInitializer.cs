@@ -15,8 +15,16 @@ namespace LibraryApp.Data
 
         public void Initialize()
         {
-            CreateTables();
-            SeedData();
+            try
+            {
+                CreateTables();
+                SeedData();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка инициализации БД: {ex.Message}");
+                throw;
+            }
         }
 
         private void CreateTables()

@@ -1,0 +1,52 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:LibraryApp.ViewModels"
+        mc:Ignorable="d"
+        x:Class="LibraryApp.Views.Reports.ReportWindow"
+        x:DataType="vm:ReportViewModel"
+        Title=" Отчёт по коллекции"
+        Width="600" Height="500">
+
+    <Design.DataContext>
+        <vm:ReportViewModel />
+    </Design.DataContext>
+
+    <DockPanel Margin="20">
+        
+        <TextBlock DockPanel.Dock="Top" Text=" Отчёт по коллекции книг" FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
+
+        <StackPanel Spacing="15">
+            <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="15">
+                <StackPanel Spacing="5">
+                    <TextBlock Text=" Общее количество книг:" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding TotalBooks}" FontSize="20" Foreground="#2C3E50"/>
+                </StackPanel>
+            </Border>
+
+            <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="15">
+                <StackPanel Spacing="5">
+                    <TextBlock Text=" Статусы:" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding NotReadCount}" Foreground="#E74C3C"/>
+                    <TextBlock Text="{Binding ReadingCount}" Foreground="#F39C12"/>
+                    <TextBlock Text="{Binding ReadCount}" Foreground="#27AE60"/>
+                </StackPanel>
+            </Border>
+
+            <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="15">
+                <StackPanel Spacing="5">
+                    <TextBlock Text=" Топ-3 жанра:" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding TopGenres}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <TextBlock Text="{Binding GeneralError}" Foreground="Red" FontSize="12" Margin="0,10,0,0"/>
+   
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0" Spacing="10">
+            <Button Content=" Экспортировать в TXT" Command="{Binding ExportCommand}" Background="#3498DB" Foreground="White" FontWeight="Bold" Padding="15,8"/>
+            <Button Content=" Закрыть" Command="{Binding CloseCommand}" Padding="15,8"/>
+        </StackPanel>
+    </DockPanel>
+</Window>

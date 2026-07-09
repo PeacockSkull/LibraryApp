@@ -74,28 +74,44 @@ namespace LibraryApp.Repositories
 
         public bool Update(Book book)
         {
-            using var connection = new SqliteConnection(_connectionString);
-            connection.Open();
-            var query = @"UPDATE Books SET Title = @title, AuthorId = @authorId, GenreId = @genreId, Year = @year, Pages = @pages, Status = @status, Notes = @notes WHERE Id = @id";
-            using var command = new SqliteCommand(query, connection);
-            command.Parameters.AddWithValue("@title", book.Title);
-            command.Parameters.AddWithValue("@authorId", book.AuthorId);
-            command.Parameters.AddWithValue("@genreId", book.GenreId);
-            command.Parameters.AddWithValue("@year", book.Year);
-            command.Parameters.AddWithValue("@pages", book.Pages);
-            command.Parameters.AddWithValue("@status", (int)book.Status);
-            command.Parameters.AddWithValue("@notes", book.Notes);
-            command.Parameters.AddWithValue("@id", book.Id);
-            return command.ExecuteNonQuery() > 0;
+            try
+            {
+                using var connection = new SqliteConnection(_connectionString);
+                connection.Open();
+                var query = @"UPDATE Books SET Title = @title, AuthorId = @authorId, GenreId = @genreId, Year = @year, Pages = @pages, Status = @status, Notes = @notes WHERE Id = @id";
+                using var command = new SqliteCommand(query, connection);
+                command.Parameters.AddWithValue("@title", book.Title);
+                command.Parameters.AddWithValue("@authorId", book.AuthorId);
+                command.Parameters.AddWithValue("@genreId", book.GenreId);
+                command.Parameters.AddWithValue("@year", book.Year);
+                command.Parameters.AddWithValue("@pages", book.Pages);
+                command.Parameters.AddWithValue("@status", (int)book.Status);
+                command.Parameters.AddWithValue("@notes", book.Notes);
+                command.Parameters.AddWithValue("@id", book.Id);
+                return command.ExecuteNonQuery() > 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка обновлению книги в БД: {ex.Message}");
+                throw;
+            }
         }
 
         public bool Delete(int id)
         {
-            using var connection = new SqliteConnection(_connectionString);
-            connection.Open();
-            using var command = new SqliteCommand("DELETE FROM Books WHERE Id = @id", connection);
-            command.Parameters.AddWithValue("@id", id);
-            return command.ExecuteNonQuery() > 0;
+            try
+            {
+                using var connection = new SqliteConnection(_connectionString);
+                connection.Open();
+                using var command = new SqliteCommand("DELETE FROM Books WHERE Id = @id", connection);
+                command.Parameters.AddWithValue("@id", id);
+                return command.ExecuteNonQuery() > 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка удаления книги из БД: {ex.Message}");
+                throw;
+            }
         }
 
         private Book MapBook(SqliteDataReader reader)

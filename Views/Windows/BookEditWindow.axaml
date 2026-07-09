@@ -57,7 +57,9 @@
             <ComboBoxItem>Прочитана</ComboBoxItem>
         </ComboBox>
 
-        <StackPanel Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20">
+        <TextBlock Grid.Row="9" Grid.Column="1" Text="{Binding GeneralError}" Foreground="Red" FontSize="12" Margin="5,0"/>
+
+        <StackPanel Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20">
             <Button Content="Сохранить" Command="{Binding SaveCommand}" Width="100" Margin="5" Background="#4CAF50" Foreground="White"/>
             <Button Content="Отмена" Command="{Binding CancelCommand}" Width="100" Margin="5"/>
         </StackPanel>
